@@ -1,0 +1,28 @@
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Секреты
+*.pem
+*.key
+authorized_key.json
+key.json
+*.json.key
+
+# Ansible
+*.retry
+ansible/inventory.ini
+ansible/hosts.ini
+
+# Прочее
+.DS_Store
+*.swp
+*.log

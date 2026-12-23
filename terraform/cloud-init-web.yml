@@ -1,0 +1,14 @@
+#cloud-config
+users:
+  - name: user
+    groups: sudo
+    shell: /bin/bash
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC0rEZ2HAgYUsxAuQRrmmncGBZsNIH/63qJ7r6L1irKP raven@u22VB
+    lock_passwd: true
+
+runcmd:
+  - ufw disable
+  - systemctl enable ssh
+  - systemctl start ssh

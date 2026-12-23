@@ -1,0 +1,49 @@
+---
+- name: Install and configure nginx on webservers
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Remove default nginx index page
+      ansible.builtin.file:
+        path: /var/www/html/index.nginx-debian.html
+        state: absent
+
+    - name: Deploy index.html
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        content: |
+          <html>
+            <head><title>DevOps coursework</title></head>
+            <body>
+              <h1>OK from {{ inventory_hostname }}</h1>
+              <p>Hostname: {{ ansible_hostname }}</p>
+              <p>Private IP: {{ ansible_default_ipv4.address }}</p>
+            </body>
+          </html>
+        mode: '0644'
+
+    - name: Ensure nginx is running and enabled
+      ansible.builtin.systemd:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Check nginx config
+      ansible.builtin.command: nginx -t
+      changed_when: false
+      register: nginx_test
+
+    - name: Show nginx test result
+      ansible.builtin.debug:
+        msg: "{{ nginx_test.stderr }}"

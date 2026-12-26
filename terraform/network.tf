@@ -109,6 +109,20 @@ resource "yandex_vpc_security_group" "sg_web" {
     security_group_id = yandex_vpc_security_group.sg_alb.id
   }
 
+  ingress {
+    description       = "Node Exporter from Prometheus"
+    protocol          = "TCP"
+    port              = 9100
+    security_group_id = yandex_vpc_security_group.sg_prometheus.id
+  }
+
+ingress {
+    description       = "Nginx Log Exporter from Prometheus"
+    protocol          = "TCP"
+    port              = 4040
+    security_group_id = yandex_vpc_security_group.sg_prometheus.id
+  }
+
   egress {
     description    = "Allow all outgoing"
     protocol       = "ANY"
@@ -144,6 +158,13 @@ resource "yandex_vpc_security_group" "sg_prometheus" {
   name       = "sg-prometheus"
   network_id = yandex_vpc_network.net.id
 
+  ingress {
+    description       = "Prometheus UI from Grafana"
+    protocol          = "TCP"
+    port              = 9090
+    security_group_id = yandex_vpc_security_group.sg_grafana.id
+  }
+
   egress {
     protocol       = "ANY"
     v4_cidr_blocks = ["0.0.0.0/0"]
@@ -155,6 +176,13 @@ resource "yandex_vpc_security_group" "sg_prometheus" {
 resource "yandex_vpc_security_group" "sg_grafana" {
   name       = "sg-grafana"
   network_id = yandex_vpc_network.net.id
+
+  ingress {
+    description    = "Grafana UI from internet"
+    protocol       = "TCP"
+    port           = 3000
+    v4_cidr_blocks = ["0.0.0.0/0"]
+  }
 
   egress {
     protocol       = "ANY"

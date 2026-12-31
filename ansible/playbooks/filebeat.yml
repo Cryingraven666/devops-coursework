@@ -1,0 +1,51 @@
+---
+- name: Install and configure Filebeat
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Create keyring directory
+      ansible.builtin.file:
+        path: /usr/share/keyrings
+        state: directory
+        mode: '0755'
+
+    - name: Download Elastic GPG key
+      ansible.builtin.get_url:
+        url: "https://artifacts.elastic.co/GPG-KEY-elasticsearch"
+        dest: /usr/share/keyrings/elastic.gpg
+        mode: '0644'
+
+    - name: Add Elastic repository
+      ansible.builtin.template:
+        src: templates/elastic-repo.list.j2
+        dest: /etc/apt/sources.list.d/elastic-8.x.list
+        mode: '0644'
+
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: yes
+
+    - name: Install Filebeat
+      ansible.builtin.apt:
+        name: filebeat
+        state: present
+
+    - name: Deploy filebeat.yml
+      ansible.builtin.template:
+        src: templates/filebeat.yml.j2
+        dest: /etc/filebeat/filebeat.yml
+        mode: '0644'
+      notify: Restart filebeat
+
+    - name: Enable and start Filebeat
+      ansible.builtin.systemd:
+        name: filebeat
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: Restart filebeat
+      ansible.builtin.systemd:
+        name: filebeat
+        state: restarted

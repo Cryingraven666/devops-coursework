@@ -196,6 +196,20 @@ resource "yandex_vpc_security_group" "sg_elastic" {
   name       = "sg-elastic"
   network_id = yandex_vpc_network.net.id
 
+  ingress {
+    description       = "Elasticsearch HTTP from Kibana"
+    protocol          = "TCP"
+    port              = 9200
+    security_group_id = yandex_vpc_security_group.sg_kibana.id
+  }
+
+  ingress {
+    description       = "Elasticsearch HTTP from Filebeat on web"
+    protocol          = "TCP"
+    port              = 9200
+    security_group_id = yandex_vpc_security_group.sg_web.id
+  }
+
   egress {
     protocol       = "ANY"
     v4_cidr_blocks = ["0.0.0.0/0"]
@@ -207,6 +221,13 @@ resource "yandex_vpc_security_group" "sg_elastic" {
 resource "yandex_vpc_security_group" "sg_kibana" {
   name       = "sg-kibana"
   network_id = yandex_vpc_network.net.id
+
+  ingress {
+    description    = "Kibana UI from internet"
+    protocol       = "TCP"
+    port           = 5601
+    v4_cidr_blocks = ["0.0.0.0/0"]
+  }
 
   egress {
     protocol       = "ANY"

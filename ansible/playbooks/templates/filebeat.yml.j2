@@ -1,0 +1,26 @@
+filebeat.inputs:
+  - type: filestream
+    id: nginx-access
+    enabled: true
+    paths:
+      - /var/log/nginx/access.log
+    fields:
+      log_type: nginx-access
+    fields_under_root: true
+
+  - type: filestream
+    id: nginx-error
+    enabled: true
+    paths:
+      - /var/log/nginx/error.log
+    fields:
+      log_type: nginx-error
+    fields_under_root: true
+
+setup.template.name: "nginx"
+setup.template.pattern: "nginx-*"
+setup.ilm.enabled: false
+
+output.elasticsearch:
+  hosts: ["http://{{ hostvars['elasticsearch']['ansible_host'] }}:9200"]
+  index: "nginx-%{+yyyy.MM.dd}"
